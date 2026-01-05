@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+from datetime import datetime
 from services import calculate_solar_needs
 
 app = Flask(__name__)
@@ -48,6 +49,15 @@ def calculate():
     try:
         result = calculate_solar_needs(appliances)
         return jsonify(result)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/update-market-prices', methods=['POST', 'GET'])
+def trigger_price_update():
+    from scraper import update_market_prices
+    try:
+        result_msg = update_market_prices(app)
+        return jsonify({"message": result_msg}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
